@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaTech FAQ Chatbot</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--surface-muted);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-pill.offline {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .sidebar-controls {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .faq-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .faq-item-btn {
+      text-align: left;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+    }
+
+    .faq-item-btn:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .faq-item-cat {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .faq-item-q {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .add-faq-toggle {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .add-faq-toggle:hover {
+      background: #e0e7ff;
+    }
+
+    /* Main chat panel */
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .chat-header {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .chat-header h1 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .engine-badge {
+      font-size: 11.5px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .clear-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .clear-btn:hover {
+      border-color: #cbd5e1;
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .offline-banner {
+      display: none;
+      padding: 10px 22px;
+      background: var(--warning-soft);
+      border-bottom: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 12.5px;
+    }
+
+    .offline-banner.visible {
+      display: block;
+    }
+
+    .offline-banner code {
+      background: rgba(146, 64, 14, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #f8fafc;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      max-width: 780px;
+      width: 100%;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      justify-content: flex-end;
+    }
+
+    .msg-row.bot {
+      align-self: flex-start;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .avatar.bot {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .avatar.user {
+      background: #0f172a;
+      color: #fff;
+      order: 2;
+    }
+
+    .bubble {
+      padding: 13px 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      line-height: 1.55;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg-row.user .bubble {
+      background: linear-gradient(135deg, var(--primary), #4338ca);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      max-width: 75%;
+    }
+
+    .msg-row.bot .bubble {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      flex: 1;
+    }
+
+    .meta-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-cat {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-score {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-low {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge-calc {
+      background: #ecfeff;
+      color: #0e7490;
+    }
+
+    .calc-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .calc-formula {
+      font-family: Consolas, "Courier New", monospace;
+      color: #115e59;
+    }
+
+    .calc-result {
+      font-weight: 700;
+      font-size: 14px;
+      color: #0f766e;
+    }
+
+    .formula-inline {
+      margin-top: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--surface-muted);
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .calc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+    }
+
+    .calc-table th,
+    .calc-table td {
+      text-align: left;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .calc-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .matched-q {
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .nlp-details {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .nlp-details summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .nlp-grid {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+    }
+
+    .nlp-label {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .suggestions-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .suggestion-chip {
+      border: 1px solid #c7d2fe;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+
+    .suggestion-chip:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* Composer */
+    .chat-composer {
+      padding: 14px 22px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .composer-form {
+      display: flex;
+      gap: 10px;
+      max-width: 820px;
+    }
+
+    .composer-input {
+      flex: 1;
+      padding: 12px 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      color: var(--text);
+      background: var(--surface-muted);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .composer-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .send-btn {
+      padding: 0 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .send-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .composer-hint {
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Modal for Adding FAQ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .close-modal {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-field input,
+    .form-field textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-error {
+      color: var(--danger);
+      font-size: 12px;
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 300px;
+        z-index: 40;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow-md);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .mobile-menu-btn {
+        display: inline-block;
+      }
+
+      .msg-row.user .bubble {
+        max-width: 88%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar: Collected FAQs -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-icon">N</div>
+          <div>
+            <div class="brand-title">NovaTech FAQs</div>
+            <div class="brand-sub">NLTK + Cosine Similarity</div>
+          </div>
+        </div>
+        <div class="status-pill" id="serverStatus">
+          <span class="status-dot"></span>
+          <span id="statusText">Connecting...</span>
+        </div>
+      </div>
+
+      <div class="sidebar-controls">
+        <input
+          type="text"
+          id="faqSearch"
+          class="search-input"
+          placeholder="Filter FAQ knowledge base..."
+          aria-label="Filter FAQs"
+        />
+        <div class="category-pills" id="categoryPills"></div>
+      </div>
+
+      <div class="faq-list" id="faqList"></div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="add-faq-toggle" id="openAddModalBtn">
+          + Add FAQ to Knowledge Base
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn">FAQs</button>
+          <h1>FAQ Support Chatbot</h1>
+          <span class="engine-badge">TF-IDF · NLTK · Calculator</span>
+        </div>
+        <button type="button" class="clear-btn" id="clearChatBtn">Clear Chat</button>
+      </header>
+
+      <div class="offline-banner" id="offlineBanner">
+        Backend server not reachable at <strong id="apiOriginLabel"></strong>.
+        Start localhost with: <code>.\.venv\Scripts\python.exe app.py</code>
+      </div>
+
+      <section class="chat-messages" id="chatMessages" aria-live="polite"></section>
+
+      <footer class="chat-composer">
+        <form class="composer-form" id="chatForm">
+          <input
+            type="text"
+            id="questionInput"
+            class="composer-input"
+            placeholder="Ask an FAQ or calculation... (e.g., 15% off $120, shipping for $40)"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="send-btn" id="sendBtn">Send</button>
+        </form>
+        <div class="composer-hint">
+          Supports NLTK + Cosine Similarity FAQ matching, score calculation breakdowns, and math/shipping/discount calculations.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Add FAQ Modal -->
+  <div class="modal-backdrop" id="addFaqModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New FAQ</h2>
+        <button type="button" class="close-modal" id="closeModalBtn" aria-label="Close">&times;</button>
+      </div>
+      <form id="addFaqForm">
+        <div class="form-field">
+          <label for="newCategory">Category</label>
+          <input id="newCategory" type="text" value="Orders & Shipping" required />
+        </div>
+        <div class="form-field" style="margin-top:10px;">
+          <label for="newQuestion">Question</label>
+          <input id="newQuestion" type="text" placeholder="e.g., Do you offer student discounts?" required />
+        </div>
+        <div class="form-field" style="margin-top:10px;">
+          <label for="newKeywords">Keywords (comma-separated, optional)</label>
+          <input id="newKeywords" type="text" placeholder="e.g., university, student id, education deal" />
+        </div>
+        <div class="form-field" style="margin-top:10px;">
+          <label for="newAnswer">Answer</label>
+          <textarea id="newAnswer" rows="3" placeholder="Provide the official FAQ answer..." required></textarea>
+        </div>
+        <div class="form-error" id="modalError"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save FAQ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // If opened directly from disk (file://), target the default localhost backend.
+    const API_BASE = window.location.protocol.startsWith("http")
+      ? ""
+      : "http://127.0.0.1:8080";
+
+    const STARTER_QUESTIONS = [
+      "How can I track my order?",
+      "What is your return policy?",
+      "15% off $120",
+      "shipping cost for $40",
+      "25 * 4 + 10"
+    ];
+
+    let allFaqs = [];
+    let selectedCategory = "All";
+
+    const sidebarEl = document.getElementById("sidebar");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const serverStatusEl = document.getElementById("serverStatus");
+    const statusTextEl = document.getElementById("statusText");
+    const offlineBannerEl = document.getElementById("offlineBanner");
+    const apiOriginLabelEl = document.getElementById("apiOriginLabel");
+    const faqSearchEl = document.getElementById("faqSearch");
+    const categoryPillsEl = document.getElementById("categoryPills");
+    const faqListEl = document.getElementById("faqList");
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const chatFormEl = document.getElementById("chatForm");
+    const questionInputEl = document.getElementById("questionInput");
+    const sendBtnEl = document.getElementById("sendBtn");
+    const clearChatBtnEl = document.getElementById("clearChatBtn");
+
+    const addFaqModalEl = document.getElementById("addFaqModal");
+    const openAddModalBtn = document.getElementById("openAddModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const addFaqFormEl = document.getElementById("addFaqForm");
+    const modalErrorEl = document.getElementById("modalError");
+
+    apiOriginLabelEl.textContent = API_BASE || window.location.origin;
+
+    mobileMenuBtn.addEventListener("click", () => {
+      sidebarEl.classList.toggle("open");
+    });
+
+    function setOnlineState(online, faqCount = 0) {
+      if (online) {
+        serverStatusEl.classList.remove("offline");
+        statusTextEl.textContent = `Online · ${faqCount} FAQs`;
+        offlineBannerEl.classList.remove("visible");
+      } else {
+        serverStatusEl.classList.add("offline");
+        statusTextEl.textContent = "Server Offline";
+        offlineBannerEl.classList.add("visible");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderWelcomeMessage() {
+      chatMessagesEl.innerHTML = "";
+      appendBotMessage({
+        answer:
+          "Hi! Ask me anything about NovaTech orders, shipping, returns, warranty, payments, or troubleshooting. You can type naturally or click a quick question below.",
+        match_type: "welcome",
+        suggestions: STARTER_QUESTIONS.map((q) => ({ question: q })),
+      });
+    }
+
+    function appendUserMessage(text) {
+      const row = document.createElement("div");
+      row.className = "msg-row user";
+      row.innerHTML = `
+        <div class="avatar user">You</div>
+        <div class="bubble">${escapeHtml(text)}</div>
+      `;
+      chatMessagesEl.appendChild(row);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function appendTypingIndicator() {
+      const row = document.createElement("div");
+      row.className = "msg-row bot";
+      row.id = "typingIndicator";
+      row.innerHTML = `
+        <div class="avatar bot">AI</div>
+        <div class="bubble">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+      `;
+      chatMessagesEl.appendChild(row);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById("typingIndicator");
+      if (el) el.remove();
+    }
+
+    function appendBotMessage(data) {
+      const row = document.createElement("div");
+      row.className = "msg-row bot";
+
+      let metaHtml = "";
+      let calcHtml = "";
+      let formulaHtml = "";
+
+      if (data.match_type === "calculation" && data.calculation) {
+        metaHtml = `
+          <div class="meta-bar">
+            <span class="badge badge-calc">Calculator · ${escapeHtml(data.calculation.kind)}</span>
+            <span>Computed result</span>
+          </div>
+        `;
+        calcHtml = `
+          <div class="calc-box">
+            <span class="calc-formula">${escapeHtml(data.calculation.formula)}</span>
+            <span class="calc-result">= ${escapeHtml(data.calculation.result)}</span>
+          </div>
+        `;
+      } else if (data.match_type === "faq") {
+        const pct = Math.round((data.confidence || 0) * 100);
+        const cos = Number(data.cosine_similarity || 0).toFixed(2);
+        metaHtml = `
+          <div class="meta-bar">
+            <span class="badge badge-cat">${escapeHtml(data.category || "FAQ")}</span>
+            <span class="badge badge-score">${pct}% match · cos ${cos}</span>
+            <span class="matched-q">Matched: "${escapeHtml(data.matched_question)}"</span>
+          </div>
+        `;
+      } else if (data.match_type === "fallback") {
+        const cos = Number(data.cosine_similarity || 0).toFixed(2);
+        metaHtml = `
+          <div class="meta-bar">
+            <span class="badge badge-low">Low similarity (cos ${cos})</span>
+            <span>Try selecting a suggested FAQ below</span>
+          </div>
+        `;
+      }
+
+      if (data.score_breakdown) {
+        formulaHtml = `<div class="formula-inline">Score: ${escapeHtml(data.score_breakdown.formula)} (threshold ${data.score_breakdown.threshold})</div>`;
+      }
+
+      let nlpHtml = "";
+      if ((data.nlp && data.nlp.original) || data.score_breakdown) {
+        const sb = data.score_breakdown;
+        let sbHtml = "";
+        if (sb) {
+          const rows = (sb.top_candidates || [])
+            .map(
+              (c, i) => `
+                <tr>
+                  <td>${i + 1}. ${escapeHtml(c.question)}</td>
+                  <td>${Number(c.cosine_similarity).toFixed(4)}</td>
+                  <td>${Number(c.token_coverage).toFixed(2)}</td>
+                  <td><strong>${Number(c.blended_score).toFixed(4)}</strong></td>
+                </tr>`
+            )
+            .join("");
+          sbHtml = `
+            <div><span class="nlp-label">Matched Tokens:</span> ${escapeHtml(JSON.stringify(sb.matched_tokens))} (${sb.matched_tokens.length}/${sb.query_tokens.length})</div>
+            <div><span class="nlp-label">Score Formula:</span> ${escapeHtml(sb.formula)}</div>
+            <table class="calc-table">
+              <thead>
+                <tr><th>Top FAQ Candidates</th><th>Cosine</th><th>Overlap</th><th>Blended</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }
+        const nlpBlock = data.nlp && data.nlp.original
+          ? `
+            <div><span class="nlp-label">Tokens:</span> ${escapeHtml(JSON.stringify(data.nlp.tokens))}</div>
+            <div><span class="nlp-label">Without Stopwords:</span> ${escapeHtml(JSON.stringify(data.nlp.filtered_tokens))}</div>
+            <div><span class="nlp-label">Lemmatized:</span> ${escapeHtml(JSON.stringify(data.nlp.lemmatized_tokens))}</div>
+          `
+          : "";
+        nlpHtml = `
+          <details class="nlp-details">
+            <summary>Inspect Score Calculation &amp; NLTK Preprocessing</summary>
+            <div class="nlp-grid">
+              ${sbHtml}
+              ${nlpBlock}
+            </div>
+          </details>
+        `;
+      }
+
+      let suggestionsHtml = "";
+      if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+        const chips = data.suggestions
+          .map(
+            (s) =>
+              `<button type="button" class="suggestion-chip" data-q="${escapeHtml(s.question)}">${escapeHtml(s.question)}</button>`
+          )
+          .join("");
+        suggestionsHtml = `<div class="suggestions-wrap">${chips}</div>`;
+      }
+
+      row.innerHTML = `
+        <div class="avatar bot">AI</div>
+        <div class="bubble">
+          <div>${escapeHtml(data.answer || "")}</div>
+          ${calcHtml}
+          ${metaHtml}
+          ${formulaHtml}
+          ${nlpHtml}
+          ${suggestionsHtml}
+        </div>
+      `;
+
+      row.querySelectorAll(".suggestion-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sendQuestion(btn.getAttribute("data-q"));
+        });
+      });
+
+      chatMessagesEl.appendChild(row);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    async function sendQuestion(text) {
+      const question = (text || "").trim();
+      if (!question) return;
+
+      sidebarEl.classList.remove("open");
+      appendUserMessage(question);
+      questionInputEl.value = "";
+      sendBtnEl.disabled = true;
+      appendTypingIndicator();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        removeTypingIndicator();
+        appendBotMessage(data);
+        setOnlineState(true, allFaqs.length);
+      } catch (err) {
+        removeTypingIndicator();
+        setOnlineState(false);
+        appendBotMessage({
+          answer:
+            "Could not connect to the localhost Python server. Please start app.py and try again.",
+          match_type: "error",
+        });
+      } finally {
+        sendBtnEl.disabled = false;
+        questionInputEl.focus();
+      }
+    }
+
+    function renderCategories(categories) {
+      const items = ["All", ...categories];
+      categoryPillsEl.innerHTML = items
+        .map(
+          (cat) =>
+            `<button type="button" class="cat-pill ${cat === selectedCategory ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+        )
+        .join("");
+
+      categoryPillsEl.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedCategory = btn.getAttribute("data-cat");
+          renderCategories(categories);
+          renderFaqList();
+        });
+      });
+    }
+
+    function renderFaqList() {
+      const filterText = faqSearchEl.value.trim().toLowerCase();
+      const filtered = allFaqs.filter((faq) => {
+        const catMatch =
+          selectedCategory === "All" || faq.category === selectedCategory;
+        const textMatch =
+          !filterText ||
+          faq.question.toLowerCase().includes(filterText) ||
+          faq.answer.toLowerCase().includes(filterText);
+        return catMatch && textMatch;
+      });
+
+      if (filtered.length === 0) {
+        faqListEl.innerHTML =
+          '<div style="padding:12px;font-size:13px;color:#64748b;">No matching FAQs found.</div>';
+        return;
+      }
+
+      faqListEl.innerHTML = filtered
+        .map(
+          (faq) => `
+          <button type="button" class="faq-item-btn" data-q="${escapeHtml(faq.question)}">
+            <div class="faq-item-cat">${escapeHtml(faq.category || "General")}</div>
+            <div class="faq-item-q">${escapeHtml(faq.question)}</div>
+          </button>
+        `
+        )
+        .join("");
+
+      faqListEl.querySelectorAll(".faq-item-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sendQuestion(btn.getAttribute("data-q"));
+        });
+      });
+    }
+
+    async function loadFaqs() {
+      try {
+        const res = await fetch(`${API_BASE}/api/faqs`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allFaqs = data.faqs || [];
+        setOnlineState(true, allFaqs.length);
+        renderCategories(data.categories || []);
+        renderFaqList();
+      } catch (err) {
+        setOnlineState(false);
+      }
+    }
+
+    chatFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendQuestion(questionInputEl.value);
+    });
+
+    faqSearchEl.addEventListener("input", renderFaqList);
+    clearChatBtnEl.addEventListener("click", renderWelcomeMessage);
+
+    function toggleModal(open) {
+      addFaqModalEl.classList.toggle("open", open);
+      modalErrorEl.style.display = "none";
+      if (open) document.getElementById("newQuestion").focus();
+    }
+
+    openAddModalBtn.addEventListener("click", () => toggleModal(true));
+    closeModalBtn.addEventListener("click", () => toggleModal(false));
+    cancelModalBtn.addEventListener("click", () => toggleModal(false));
+    addFaqModalEl.addEventListener("click", (e) => {
+      if (e.target === addFaqModalEl) toggleModal(false);
+    });
+
+    addFaqFormEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      modalErrorEl.style.display = "none";
+
+      const category = document.getElementById("newCategory").value.trim();
+      const question = document.getElementById("newQuestion").value.trim();
+      const keywords = document.getElementById("newKeywords").value.trim();
+      const answer = document.getElementById("newAnswer").value.trim();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/faqs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category, question, keywords, answer }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to save FAQ");
+        }
+        addFaqFormEl.reset();
+        document.getElementById("newCategory").value = "Orders & Shipping";
+        toggleModal(false);
+        await loadFaqs();
+        appendBotMessage({
+          answer: `Added new FAQ: "${data.faq.question}". You can ask it in the chat now!`,
+          match_type: "info",
+          suggestions: [{ question: data.faq.question }],
+        });
+      } catch (err) {
+        modalErrorEl.textContent = err.message;
+        modalErrorEl.style.display = "block";
+      }
+    });
+
+    renderWelcomeMessage();
+    loadFaqs();
+  </script>
+</body>
+</html>
